@@ -1,9 +1,10 @@
 import React, { createContext, useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 import { router } from 'expo-router';
 
 export const AuthContext = createContext({
     token: null,
+    user: null,
     login: async () => { },
     logout: async () => { },
     isLoading: true,
@@ -11,38 +12,47 @@ export const AuthContext = createContext({
 
 export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null);
+    const [user, setUser] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        const loadToken = async () => {
+        const loadAuthData = async () => {
             try {
-                const storedToken = await AsyncStorage.getItem('token');
+                const storedToken = await SecureStore.getItemAsync('token');
+                const storedUser = await SecureStore.getItemAsync('user');
                 if (storedToken) {
                     setToken(storedToken);
                 }
+                if (storedUser) {
+                    setUser(JSON.parse(storedUser));
+                }
             } catch (e) {
-                console.error('Failed to load token', e);
+                console.error('Failed to load auth data', e);
             } finally {
                 setIsLoading(false);
             }
         };
-        loadToken();
+        loadAuthData();
     }, []);
 
-    const login = async (newToken) => {
-        await AsyncStorage.setItem('token', newToken);
+    const login = async (newToken, userData) => {
+        await SecureStore.setItemAsync('token', newToken);
+        await SecureStore.setItemAsync('user', JSON.stringify(userData));
         setToken(newToken);
+        setUser(userData);
         router.replace('/(tabs)');
     };
 
     const logout = async () => {
-        await AsyncStorage.removeItem('token');
+        await SecureStore.deleteItemAsync('token');
+        await SecureStore.deleteItemAsync('user');
         setToken(null);
+        setUser(null);
         router.replace('/login');
     };
 
     return (
-        <AuthContext.Provider value={{ token, login, logout, isLoading }}>
+        <AuthContext.Provider value={{ token, user, login, logout, isLoading }}>
             {children}
         </AuthContext.Provider>
     );

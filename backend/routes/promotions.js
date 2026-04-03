@@ -27,7 +27,15 @@ router.post(
     authorize('admin'),
     [
         check('code', 'Promo code is required').not().isEmpty(),
-        check('discountPercent', 'Discount percent must be valid').optional().isFloat({ min: 0, max: 100 }),
+        check('discountPercent', 'Discount value must be valid').optional().custom((value, { req }) => {
+            if (req.body.type === 'percentage' && (value < 0 || value > 100)) {
+                throw new Error('Percentage must be between 0 and 100');
+            }
+            if (value < 0) {
+                throw new Error('Discount value cannot be negative');
+            }
+            return true;
+        }),
         check('type', 'Type is required').isIn(['percentage', 'fixed', 'buyX_getY'])
     ],
     validateReq,

@@ -1,25 +1,23 @@
 import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
-// Update this to your computer's actual Wi-Fi IPv4 address.
-// Example: If your computer IP is 192.168.1.5, change below to 'http://192.168.1.5:5000/api'
-const getApiUrl = () => {
-    // We found your local IP is likely 192.168.241.46
-    return 'http://192.168.241.46:5000/api';
-};
-
-const API_URL = getApiUrl();
+// Your computer's Wi-Fi IP address — must be on the same network as your phone
+const API_URL = 'http://192.168.241.46:5000/api';
 
 const api = axios.create({
     baseURL: API_URL,
+    timeout: 10000,
 });
 
 api.interceptors.request.use(
     async (config) => {
-        const token = await AsyncStorage.getItem('token');
-        if (token) {
-            config.headers['x-auth-token'] = token;
+        try {
+            const token = await SecureStore.getItemAsync('token');
+            if (token) {
+                config.headers['Authorization'] = `Bearer ${token}`;
+            }
+        } catch (e) {
+            console.warn('Could not read token from SecureStore', e);
         }
         return config;
     },

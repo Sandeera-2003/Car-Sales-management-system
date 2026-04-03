@@ -20,11 +20,12 @@ export default function SignupScreen() {
         setLoading(true);
         try {
             const response = await api.post('/auth/signup', { name, email, password });
-            await login(response.data.token);
+            await login(response.data.token, response.data.user);
         } catch (error) {
-            console.error(error);
-            const msg = error.response?.data?.errors?.[0]?.msg || 'Signup failed';
-            Alert.alert('Error', msg);
+            console.error('Signup error:', error.response?.data || error.message);
+            const data = error.response?.data;
+            const msg = data?.message || data?.errors?.[0]?.msg || 'Signup failed. Try again.';
+            Alert.alert('Signup Failed', msg);
         } finally {
             setLoading(false);
         }

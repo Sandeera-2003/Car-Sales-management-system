@@ -5,7 +5,7 @@ import { AuthContext } from '../../context/AuthContext';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function HomeScreen() {
-  const { token, logout, isLoading } = useContext(AuthContext);
+  const { token, user, logout, isLoading } = useContext(AuthContext);
 
   if (isLoading) {
     return (
@@ -14,6 +14,8 @@ export default function HomeScreen() {
       </View>
     );
   }
+
+  const isAdminOrStaff = user && (user.role === 'admin' || user.role === 'staff');
 
   return (
     <View style={styles.container}>
@@ -27,7 +29,7 @@ export default function HomeScreen() {
 
       {/* Content */}
       <View style={styles.content}>
-        <Text style={styles.welcomeText}>Welcome to Car Hub Management</Text>
+        <Text style={styles.welcomeText}>Welcome {user ? user.name : 'to Car Hub'}</Text>
         <Text style={styles.subText}>
           Manage your cars, view exclusive promotions, and handle your sales seamlessly.
         </Text>
@@ -59,9 +61,20 @@ export default function HomeScreen() {
               onPress={() => router.push('/(tabs)/promotions')}
             >
               <MaterialCommunityIcons name="ticket-percent" size={40} color="#28a745" />
-              <Text style={styles.cardTitle}>Active Promotions</Text>
-              <Text style={styles.cardSubtitle}>Tap to view all promos</Text>
+              <Text style={styles.cardTitle}>View All Promotions</Text>
+              <Text style={styles.cardSubtitle}>Total active offers available</Text>
             </TouchableOpacity>
+
+            {isAdminOrStaff && (
+              <TouchableOpacity
+                style={[styles.card, { marginTop: 10 }]}
+                onPress={() => router.push('/create-promotion')}
+              >
+                <MaterialCommunityIcons name="plus-circle" size={40} color="#0a7ea4" />
+                <Text style={styles.cardTitle}>Create New Promotion</Text>
+                <Text style={styles.cardSubtitle}>Generate codes and QR</Text>
+              </TouchableOpacity>
+            )}
 
             <TouchableOpacity style={styles.logoutButton} onPress={logout}>
               <MaterialCommunityIcons name="logout" size={18} color="#dc3545" />

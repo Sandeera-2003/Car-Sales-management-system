@@ -20,6 +20,8 @@ export default function RootLayout() {
                     <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                     <Stack.Screen name="login" options={{ headerShown: false, title: 'Login' }} />
                     <Stack.Screen name="signup" options={{ headerShown: false, title: 'Sign Up' }} />
+                    <Stack.Screen name="create-promotion" options={{ headerShown: false, title: 'New Promotion' }} />
+                    <Stack.Screen name="promotion-details" options={{ headerShown: false, title: 'Promotion Details' }} />
                     <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
                 </Stack>
             </AuthProvider>

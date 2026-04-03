@@ -19,11 +19,12 @@ export default function LoginScreen() {
         setLoading(true);
         try {
             const response = await api.post('/auth/login', { email, password });
-            await login(response.data.token);
+            await login(response.data.token, response.data.user);
         } catch (error) {
-            console.error(error);
-            const msg = error.response?.data?.errors?.[0]?.msg || 'Login failed';
-            Alert.alert('Error', msg);
+            console.error('Login error:', error.response?.data || error.message);
+            const data = error.response?.data;
+            const msg = data?.message || data?.errors?.[0]?.msg || 'Login failed. Check your credentials.';
+            Alert.alert('Login Failed', msg);
         } finally {
             setLoading(false);
         }

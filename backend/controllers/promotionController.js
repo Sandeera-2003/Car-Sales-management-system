@@ -43,8 +43,8 @@ exports.createPromotion = async (req, res) => {
         await promotion.save();
         res.status(201).json(promotion);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server error');
+        console.error('Create Promotion Error:', err);
+        res.status(500).json({ error: err.message });
     }
 };
 

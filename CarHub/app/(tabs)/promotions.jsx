@@ -1,21 +1,14 @@
 import React, { useEffect, useState, useContext } from 'react';
-import {
-    View,
-    Text,
-    FlatList,
-    StyleSheet,
-    ActivityIndicator,
-    TouchableOpacity,
-    Alert,
-} from 'react-native';
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
 import api from '../../services/api';
 import { AuthContext } from '../../context/AuthContext';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 
 export default function PromotionsScreen() {
     const [promotions, setPromotions] = useState([]);
     const [loading, setLoading] = useState(true);
-    const { logout } = useContext(AuthContext);
+    const { user } = useContext(AuthContext);
 
     useEffect(() => {
         fetchPromotions();
@@ -35,23 +28,27 @@ export default function PromotionsScreen() {
     };
 
     const renderItem = ({ item }) => (
-        <View style={styles.card}>
+        <TouchableOpacity
+            style={styles.card}
+            onPress={() => router.push({ pathname: '/promotion-details', params: { id: item.code } })}
+        >
             <View style={styles.cardHeader}>
                 <Text style={styles.codeText}>{item.code}</Text>
-                <View style={[styles.statusBadge, item.status === 'active' ? styles.statusActive : styles.statusInactive]}>
-                    <Text style={styles.statusText}>{item.status?.toUpperCase()}</Text>
+                <View style={[styles.statusBadge, item.isActive ? styles.statusActive : styles.statusInactive]}>
+                    <Text style={styles.statusText}>{item.isActive ? 'ACTIVE' : 'INACTIVE'}</Text>
                 </View>
             </View>
             <View style={styles.cardBody}>
-                <Text style={styles.typeText}>
-                    <MaterialCommunityIcons name="tag" size={14} /> {item.type}
-                </Text>
-                {item.discountPercent ? (
-                    <Text style={styles.discountText}>{item.discountPercent}% OFF</Text>
-                ) : null}
-                <Text style={styles.usageText}>Used {item.usageCount ?? 0} times</Text>
+                <View style={styles.promoInfo}>
+                    <MaterialCommunityIcons name="ticket-percent-outline" size={18} color="#666" />
+                    <Text style={styles.discountText}>{item.discountPercent}% Discount</Text>
+                </View>
+                <View style={styles.promoActions}>
+                    <Text style={styles.viewDetails}>Tap to view QR & stats</Text>
+                    <MaterialCommunityIcons name="chevron-right" size={20} color="#0a7ea4" />
+                </View>
             </View>
-        </View>
+        </TouchableOpacity>
     );
 
     if (loading) {
@@ -67,9 +64,12 @@ export default function PromotionsScreen() {
         <View style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
-                <Text style={styles.headerTitle}>Promotions</Text>
-                <TouchableOpacity onPress={logout} style={styles.logoutButton}>
-                    <MaterialCommunityIcons name="logout" size={24} color="#dc3545" />
+                <View>
+                    <Text style={styles.headerTitle}>Promotions</Text>
+                    <Text style={styles.headerSub}>{user?.name} ({user?.role})</Text>
+                </View>
+                <TouchableOpacity onPress={fetchPromotions} style={styles.refreshButton}>
+                    <MaterialCommunityIcons name="refresh" size={24} color="#0a7ea4" />
                 </TouchableOpacity>
             </View>
 
@@ -121,7 +121,12 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#333',
     },
-    logoutButton: {
+    headerSub: {
+        fontSize: 14,
+        color: '#888',
+        marginTop: 2,
+    },
+    refreshButton: {
         padding: 5,
     },
     listContainer: {
@@ -130,25 +135,25 @@ const styles = StyleSheet.create({
     },
     card: {
         backgroundColor: '#fff',
-        borderRadius: 14,
+        borderRadius: 15,
         padding: 16,
         marginBottom: 14,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.08,
-        shadowRadius: 6,
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
         elevation: 3,
     },
     cardHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 10,
+        marginBottom: 12,
     },
     codeText: {
         fontSize: 20,
         fontWeight: 'bold',
-        color: '#0a7ea4',
+        color: '#333',
         letterSpacing: 1,
     },
     statusBadge: {
@@ -168,21 +173,29 @@ const styles = StyleSheet.create({
         color: '#333',
     },
     cardBody: {
-        gap: 4,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
     },
-    typeText: {
-        fontSize: 14,
-        color: '#666',
-        textTransform: 'capitalize',
+    promoInfo: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
     },
     discountText: {
-        fontSize: 18,
-        fontWeight: '700',
+        fontSize: 16,
+        fontWeight: '600',
         color: '#28a745',
     },
-    usageText: {
-        fontSize: 13,
-        color: '#999',
+    promoActions: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 5,
+    },
+    viewDetails: {
+        fontSize: 12,
+        color: '#0a7ea4',
+        fontWeight: '500',
     },
     emptyContainer: {
         alignItems: 'center',
